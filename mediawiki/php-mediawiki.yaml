@@ -68,7 +68,7 @@ spec:
             value: "2"
       containers:
         - name: php-mediawiki
-          image: ghcr.io/starcitizentools/mediawiki:smw-26.12.04.770
+          image: ghcr.io/starcitizentools/mediawiki:smw-26.12.04.771
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
