@@ -63,7 +63,7 @@ spec:
         # CirrusSearch 1.46 emits the `truncate_norm` token filter
         # unconditionally and only this plugin provides it, so without this the
         # wiki cannot create a search index at all. The plugin descriptor pins
-        # opensearch.version=2.19.5 -- OpenSearch refuses a plugin built for any
+        # opensearch.version=3.8.0 -- OpenSearch refuses a plugin built for any
         # other version, so this tag and this URL move together or not at all.
         #
         # It installs into the image's own plugins dir and then copies the WHOLE
@@ -72,14 +72,14 @@ spec:
         # plugins shipped in the image, and mounting an empty volume over it
         # would hide them from the running node.
         - name: install-plugin
-          image: opensearchproject/opensearch:2.19.5
+          image: opensearchproject/opensearch:3.8.0
           command:
             - sh
             - -c
             - |
               set -e
               /usr/share/opensearch/bin/opensearch-plugin install --batch \
-                https://repo1.maven.org/maven2/org/wikimedia/search/opensearch-extra/2.19.5-wmf2/opensearch-extra-2.19.5-wmf2.zip
+                https://repo1.maven.org/maven2/org/wikimedia/search/opensearch-extra/3.8.0-wmf2/opensearch-extra-3.8.0-wmf2.zip
               # `/*` not `/.` -- `cp -a src/. dst/` tries to apply the source
               # directory's own attributes to the mount point, which the
               # non-root container user cannot do:
@@ -91,7 +91,7 @@ spec:
               mountPath: /shared-plugins
       containers:
         - name: opensearch
-          image: opensearchproject/opensearch:2.19.5
+          image: opensearchproject/opensearch:3.8.0
           env:
             - name: discovery.type
               value: single-node
@@ -106,7 +106,7 @@ spec:
             - name: OPENSEARCH_JAVA_OPTS
               value: "-Xms512m -Xmx512m"
             # LUCENE-8811 made max_clause_count apply globally rather than
-            # per-bool in OpenSearch 2.x, so wildcard searches like a*b fail
+            # per-bool since OpenSearch 2.x, so wildcard searches like a*b fail
             # without raising it (upstream T431086).
             - name: indices.query.bool.max_clause_count
               value: "10240"
