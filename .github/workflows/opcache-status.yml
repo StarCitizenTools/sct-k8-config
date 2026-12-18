@@ -1,0 +1,42 @@
+name: PHP opcache status
+
+# Read-only. Reports php-fpm's opcache usage on every php-mediawiki pod: whether
+# the cache is full, memory and interned string use, and the hit rate. See
+# scripts/opcache-status.php for why it goes through php-fpm instead of the CLI.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  status:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # kubectl pinned to the cluster's minor (apiserver v1.34.x) -- unpinned resolves
+      # to latest stable, outside the supported +/-1 skew. Bump when LKE upgrades.
+      - uses: azure/setup-kubectl@v5
+        with:
+          version: '1.34'
+
+      - name: Kubernetes set context
+        uses: Azure/k8s-set-context@v5
+        with:
+          cluster-type: generic
+          method: kubeconfig
+          kubeconfig: ${{ secrets.KUBECONFIG }}
+
+      - name: Opcache status per pod
+        run: |
+          set -euo pipefail
+          for pod in $(kubectl get pods -l app=php-mediawiki \
+              --field-selector=status.phase=Running -o name); do
+            echo "=== $pod"
+            kubectl exec -i "$pod" -c php-mediawiki -- \
+              sh -c 'cat > /tmp/opcache-status.php' < scripts/opcache-status.php
+            kubectl exec "$pod" -c php-mediawiki -- php /tmp/opcache-status.php
+            kubectl exec "$pod" -c php-mediawiki -- rm -f /tmp/opcache-status.php
+            echo
+          done
