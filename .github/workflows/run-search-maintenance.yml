@@ -10,7 +10,7 @@ name: Run CirrusSearch maintenance
 # keeps serving live traffic.
 #
 # Nothing here is gated on a typed CronJob name because the scripts differ
-# wildly in blast radius: Version is read-only, UpdateSearchIndexConfig
+# wildly in blast radius: ExpectedIndices is read-only, UpdateSearchIndexConfig
 # --startOver DELETES AND RECREATES indices. The confirm input is there to make
 # the operator re-read which one they picked.
 on:
@@ -19,14 +19,14 @@ on:
       script:
         description: Which CirrusSearch maintenance script to run
         required: true
-        default: CheckIndexes
+        default: CirrusNeedsToBeBuilt
         type: choice
         options:
-          # Read-only. CheckIndexes is the cheapest connectivity probe: it
-          # connects and reports on every index, so it answers "can the PHP
-          # client talk to this cluster at all" without writing anything.
-          - CheckIndexes
-          - Metastore
+          # Read-only. CirrusNeedsToBeBuilt waits for the cluster to go green
+          # and prints each index's page count. ExpectedIndices prints the
+          # indices CirrusSearch's config expects, without contacting the cluster.
+          - CirrusNeedsToBeBuilt
+          - ExpectedIndices
           # Write. UpdateSearchIndexConfig --startOver DELETES AND RECREATES
           # indices; ForceSearchIndex and UpdateSuggesterIndex rebuild content.
           - UpdateSearchIndexConfig
@@ -110,6 +110,23 @@ jobs:
           echo "pod: $pod"
           # EXTRA_ARGS is deliberately unquoted so multiple args word-split.
           # shellcheck disable=SC2086
-          kubectl exec "$pod" -c php-mediawiki -- \
-            php /var/www/mediawiki/maintenance/run.php "CirrusSearch:$SCRIPT" \
-              --cluster "$CLUSTER" $EXTRA_ARGS
+          run() {
+            kubectl exec "$pod" -c php-mediawiki -- \
+              php /var/www/mediawiki/maintenance/run.php "CirrusSearch:$SCRIPT" \
+                --cluster "$CLUSTER" $EXTRA_ARGS
+          }
+          if [ "$SCRIPT" != CirrusNeedsToBeBuilt ]; then
+            run
+            exit
+          fi
+          # CirrusNeedsToBeBuilt exits 0 when the indices need building, and 1
+          # both when they're fine and when the cluster never went green, so
+          # the page counts it prints on success are the real signal.
+          rc=0
+          out=$(run 2>&1) || rc=$?
+          echo "$out"
+          if [ "$rc" -eq 0 ]; then
+            echo "::error::CirrusSearch indices are missing or empty."
+            exit 1
+          fi
+          grep -q '^Page count in content:' <<<"$out" || exit "$rc"
