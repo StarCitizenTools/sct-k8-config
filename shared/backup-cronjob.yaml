@@ -203,7 +203,7 @@ spec:
             emptyDir: {}
           containers:
           - name: cronjob-sitemap
-            image: ghcr.io/starcitizentools/mediawiki:smw-26.12.18.786
+            image: ghcr.io/starcitizentools/mediawiki:smw-26.12.18.789
             securityContext:
               allowPrivilegeEscalation: false
               capabilities:
