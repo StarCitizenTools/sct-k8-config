@@ -130,6 +130,14 @@ jobs:
           secret-name: uex-keys
           string-data: ${{ secrets.UEX_APITOKEN }}
 
+      # Same JSON format as UEX_APITOKEN: {"YOUTUBE_APIKEY":"<key>"}
+      - name: YOUTUBE_APIKEY Secret
+        uses: Azure/k8s-create-secret@v6
+        with:
+          secret-type: 'generic'
+          secret-name: youtube-keys
+          string-data: ${{ secrets.YOUTUBE_APIKEY }}
+
       - name: PRD_DB_PASSWORD Secret
         uses: Azure/k8s-create-secret@v6
         with:
