@@ -118,6 +118,8 @@ spec:
                 name: bucket-db-password
             - secretRef:
                 name: uex-keys
+            - secretRef:
+                name: youtube-keys
       # No sizeLimit: exceeding one evicts the pod, and these held the same
       # data unbounded in the container's writable layer before.
       volumes:

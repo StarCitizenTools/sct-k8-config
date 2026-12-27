@@ -81,6 +81,8 @@ spec:
                 name: images-keys
             - secretRef:
                 name: uex-keys
+            - secretRef:
+                name: youtube-keys
         - name: jobchron
           image: ghcr.io/starcitizentools/mediawiki:smw-jobrunner-26.12.27.806
           command: ["/bin/sh"]

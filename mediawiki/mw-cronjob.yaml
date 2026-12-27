@@ -67,6 +67,8 @@ spec:
                     name: images-keys
                 - secretRef:
                     name: uex-keys
+                - secretRef:
+                    name: youtube-keys
               volumeMounts:
                 - name: scripts-vol
                   mountPath: /scripts
@@ -120,6 +122,8 @@ spec:
                     name: images-keys
                 - secretRef:
                     name: uex-keys
+                - secretRef:
+                    name: youtube-keys
               # Single step, so there is no chain to get wrong and no script.
               # Move it to scripts/ over the shared runner if a second is added.
               command: ["/bin/sh"]
@@ -191,6 +195,8 @@ spec:
                     name: images-keys
                 - secretRef:
                     name: uex-keys
+                - secretRef:
+                    name: youtube-keys
               volumeMounts:
                 - name: scripts-vol
                   mountPath: /scripts
@@ -249,6 +255,8 @@ spec:
                     name: images-keys
                 - secretRef:
                     name: uex-keys
+                - secretRef:
+                    name: youtube-keys
               volumeMounts:
                 - name: scripts-vol
                   mountPath: /scripts
